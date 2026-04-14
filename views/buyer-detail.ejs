@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/buyers">Buyers</a></li>
+    <li class="breadcrumb-item active"><%= buyer.name %></li>
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <!-- Buyer Info -->
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header bg-dark text-white"><i class="bi bi-person me-2"></i>Buyer Profile</div>
+      <div class="card-body">
+        <h5><%= buyer.name %></h5>
+        <hr>
+        <p class="mb-2"><i class="bi bi-credit-card me-2 text-muted"></i><%= buyer.cnic %></p>
+        <p class="mb-2"><i class="bi bi-phone me-2 text-muted"></i><%= buyer.phone %></p>
+        <p class="mb-2"><i class="bi bi-envelope me-2 text-muted"></i><%= buyer.email || 'N/A' %></p>
+        <p class="mb-2"><i class="bi bi-geo-alt me-2 text-muted"></i><%= buyer.address || 'N/A' %></p>
+        <hr>
+        <p class="mb-1 text-muted">Member since</p>
+        <p class="fw-bold"><%= buyer.created_at %></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Properties -->
+  <div class="col-md-8">
+    <h5 class="mb-3"><i class="bi bi-houses me-2 text-success"></i>Properties (<%= sales.length %>)</h5>
+
+    <% sales.forEach(s => { %>
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>
+          <a href="/plots/<%= s.plot_id %>" class="fw-bold text-decoration-none"><%= s.plot_number %></a>
+          — <%= s.block_name %> | <%= s.size_marla %> Marla
+        </span>
+        <span class="badge bg-primary"><%= s.sale_date %></span>
+      </div>
+      <div class="card-body">
+        <div class="row mb-3">
+          <div class="col-6 col-md-3 text-center">
+            <small class="text-muted">Total Price</small>
+            <div class="fw-bold fmt-price" data-value="<%= s.total_price %>"><%= s.total_price %></div>
+          </div>
+          <div class="col-6 col-md-3 text-center">
+            <small class="text-muted">Down Payment</small>
+            <div class="fw-bold fmt-price price-green" data-value="<%= s.down_payment %>"><%= s.down_payment %></div>
+          </div>
+          <div class="col-6 col-md-3 text-center">
+            <small class="text-muted">Total Paid</small>
+            <div class="fw-bold fmt-price price-green" data-value="<%= s.totalPaid %>"><%= s.totalPaid %></div>
+          </div>
+          <div class="col-6 col-md-3 text-center">
+            <small class="text-muted">Remaining</small>
+            <div class="fw-bold fmt-price price-red" data-value="<%= s.total_price - s.totalPaid %>"><%= s.total_price - s.totalPaid %></div>
+          </div>
+        </div>
+        <div class="progress mb-2" style="height: 10px;">
+          <div class="progress-bar bg-success" style="width: <%= (s.totalPaid / s.total_price * 100).toFixed(1) %>%"></div>
+        </div>
+        <small class="text-muted"><%= s.paidCount %>/<%= s.installment_months %> installments paid | Plan: <%= s.installment_months %> months</small>
+      </div>
+    </div>
+    <% }) %>
+
+    <% if (sales.length === 0) { %>
+    <div class="card">
+      <div class="card-body text-center py-4 text-muted">
+        No properties purchased yet.
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

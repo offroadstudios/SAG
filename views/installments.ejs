@@ -1,0 +1,131 @@
+<%- include('partials/header') %>
+
+<h4 class="mb-4"><i class="bi bi-cash-stack text-success me-2"></i>Installments</h4>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-4 col-md-2">
+    <div class="card stat-card text-center">
+      <div class="card-body py-3">
+        <div class="fs-4 fw-bold"><%= summary.total %></div>
+        <small class="text-muted">Total</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-4 col-md-2">
+    <div class="card stat-card text-center border-start border-success border-3">
+      <div class="card-body py-3">
+        <div class="fs-4 fw-bold text-success"><%= summary.paid %></div>
+        <small class="text-muted">Paid</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-4 col-md-2">
+    <div class="card stat-card text-center border-start border-warning border-3">
+      <div class="card-body py-3">
+        <div class="fs-4 fw-bold text-warning"><%= summary.pending %></div>
+        <small class="text-muted">Pending</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-4 col-md-2">
+    <div class="card stat-card text-center border-start border-danger border-3">
+      <div class="card-body py-3">
+        <div class="fs-4 fw-bold text-danger"><%= summary.overdue %></div>
+        <small class="text-muted">Overdue</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-4 col-md-2">
+    <div class="card stat-card text-center">
+      <div class="card-body py-3">
+        <div class="fs-6 fw-bold text-success fmt-price" data-value="<%= summary.paid_amount %>"><%= summary.paid_amount %></div>
+        <small class="text-muted">Collected</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-4 col-md-2">
+    <div class="card stat-card text-center">
+      <div class="card-body py-3">
+        <div class="fs-6 fw-bold text-danger fmt-price" data-value="<%= summary.overdue_amount %>"><%= summary.overdue_amount %></div>
+        <small class="text-muted">Overdue Amt</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="GET" action="/installments" class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All</option>
+          <option value="Paid" <%= filters.status === 'Paid' ? 'selected' : '' %>>Paid</option>
+          <option value="Pending" <%= filters.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+          <option value="Overdue" <%= filters.status === 'Overdue' ? 'selected' : '' %>>Overdue</option>
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label small">Search</label>
+        <input type="text" name="search" class="form-control form-control-sm search-box"
+          placeholder="Plot # or buyer name..." value="<%= filters.search || '' %>">
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-success btn-sm w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+      </div>
+      <div class="col-md-2">
+        <a href="/installments" class="btn btn-outline-secondary btn-sm w-100">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+    <table class="table table-hover table-sm mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Plot</th>
+          <th>Buyer</th>
+          <th>Phone</th>
+          <th>#</th>
+          <th>Due Date</th>
+          <th>Amount</th>
+          <th>Paid</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% installments.forEach(i => { %>
+        <tr class="<%= i.status === 'Overdue' ? 'table-danger' : '' %>">
+          <td class="fw-bold"><%= i.plot_number %></td>
+          <td><%= i.buyer_name %></td>
+          <td><%= i.phone %></td>
+          <td><%= i.installment_no %></td>
+          <td><%= i.due_date %></td>
+          <td class="fmt-price" data-value="<%= i.amount %>"><%= i.amount %></td>
+          <td class="fmt-price price-green" data-value="<%= i.paid_amount %>"><%= i.paid_amount %></td>
+          <td><span class="badge badge-<%= i.status.toLowerCase() %>"><%= i.status %></span></td>
+          <td>
+            <% if (i.status !== 'Paid') { %>
+            <button class="btn btn-sm btn-outline-success btn-pay" data-id="<%= i.id %>">
+              <i class="bi bi-check-lg"></i>
+            </button>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+        <% if (installments.length === 0) { %>
+        <tr><td colspan="9" class="text-center text-muted py-4">No installments found.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

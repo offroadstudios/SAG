@@ -1,0 +1,44 @@
+<%- include('partials/header') %>
+
+<h4 class="mb-4"><i class="bi bi-grid-3x3-gap text-success me-2"></i>Society Blocks</h4>
+
+<div class="row g-4">
+  <% blocks.forEach(b => { %>
+  <div class="col-md-6 col-lg-4">
+    <div class="card block-card h-100">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-building me-2 text-success"></i><%= b.name %></h5>
+        <p class="text-muted mb-3"><%= b.description %></p>
+
+        <div class="row text-center mb-3">
+          <div class="col-4">
+            <div class="fw-bold fs-5"><%= b.plot_count %></div>
+            <small class="text-muted">Total</small>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-5 text-danger"><%= b.sold_count %></div>
+            <small class="text-muted">Sold</small>
+          </div>
+          <div class="col-4">
+            <div class="fw-bold fs-5 text-success"><%= b.available_count %></div>
+            <small class="text-muted">Available</small>
+          </div>
+        </div>
+
+        <div class="progress mb-3">
+          <div class="progress-bar bg-danger" style="width: <%= (b.sold_count / b.plot_count * 100).toFixed(1) %>%"
+            title="<%= b.sold_count %> Sold"></div>
+          <div class="progress-bar bg-success" style="width: <%= (b.available_count / b.plot_count * 100).toFixed(1) %>%"
+            title="<%= b.available_count %> Available"></div>
+        </div>
+
+        <a href="/plots?block=<%= b.id %>" class="btn btn-outline-success btn-sm">
+          <i class="bi bi-eye me-1"></i>View Plots
+        </a>
+      </div>
+    </div>
+  </div>
+  <% }) %>
+</div>
+
+<%- include('partials/footer') %>

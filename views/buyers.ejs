@@ -1,0 +1,67 @@
+<%- include('partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-people text-success me-2"></i>Buyers</h4>
+</div>
+
+<!-- Search -->
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="GET" action="/buyers" class="row g-2 align-items-end">
+      <div class="col-md-8">
+        <input type="text" name="search" class="form-control search-box"
+          placeholder="Search by name, CNIC, or phone..." value="<%= search || '' %>">
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-success w-100"><i class="bi bi-search me-1"></i>Search</button>
+      </div>
+      <div class="col-md-2">
+        <a href="/buyers" class="btn btn-outline-secondary w-100">Clear</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="mb-3 text-muted"><small>Showing <strong><%= buyers.length %></strong> buyers</small></div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th>
+          <th>CNIC</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Purchases</th>
+          <th>Total Value</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% buyers.forEach(b => { %>
+        <tr>
+          <td class="fw-bold"><%= b.name %></td>
+          <td><%= b.cnic %></td>
+          <td><%= b.phone %></td>
+          <td><%= b.email || '-' %></td>
+          <td><span class="badge bg-primary"><%= b.total_purchases %></span></td>
+          <td class="price fmt-price" data-value="<%= b.total_invested %>"><%= b.total_invested %></td>
+          <td>
+            <a href="/buyers/<%= b.id %>" class="btn btn-outline-primary btn-sm">
+              <i class="bi bi-eye"></i> Details
+            </a>
+          </td>
+        </tr>
+        <% }) %>
+        <% if (buyers.length === 0) { %>
+        <tr><td colspan="7" class="text-center text-muted py-4">No buyers found.</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

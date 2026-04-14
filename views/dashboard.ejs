@@ -1,0 +1,153 @@
+<%- include('partials/header') %>
+
+<h4 class="mb-4"><i class="bi bi-speedometer2 text-success me-2"></i>Dashboard</h4>
+
+<!-- Stat Cards Row 1 -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-primary bg-opacity-10 text-primary me-3">
+          <i class="bi bi-map"></i>
+        </div>
+        <div>
+          <div class="stat-value"><%= totalPlots %></div>
+          <div class="stat-label">Total Plots</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-danger bg-opacity-10 text-danger me-3">
+          <i class="bi bi-cart-check"></i>
+        </div>
+        <div>
+          <div class="stat-value"><%= soldPlots %></div>
+          <div class="stat-label">Plots Sold</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-success bg-opacity-10 text-success me-3">
+          <i class="bi bi-check-circle"></i>
+        </div>
+        <div>
+          <div class="stat-value"><%= availablePlots %></div>
+          <div class="stat-label">Available</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card">
+      <div class="card-body d-flex align-items-center">
+        <div class="stat-icon bg-info bg-opacity-10 text-info me-3">
+          <i class="bi bi-people"></i>
+        </div>
+        <div>
+          <div class="stat-value"><%= totalBuyers %></div>
+          <div class="stat-label">Buyers</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Financial Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card stat-card border-start border-success border-4">
+      <div class="card-body">
+        <div class="stat-label mb-1">Total Revenue (Sales)</div>
+        <div class="stat-value price-green fmt-price" data-value="<%= totalRevenue %>"><%= totalRevenue %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card border-start border-primary border-4">
+      <div class="card-body">
+        <div class="stat-label mb-1">Total Collected</div>
+        <div class="stat-value text-primary fmt-price" data-value="<%= totalCollectedAll %>"><%= totalCollectedAll %></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card border-start border-warning border-4">
+      <div class="card-body">
+        <div class="stat-label mb-1">Pending Amount</div>
+        <div class="stat-value text-warning fmt-price" data-value="<%= pendingAmount %>"><%= pendingAmount %></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overdue Alert -->
+<% if (overdueCount > 0) { %>
+<div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+  <i class="bi bi-exclamation-triangle-fill me-2 fs-4"></i>
+  <div>
+    <strong><%= overdueCount %> Overdue Installments</strong> — Total overdue amount: <span class="fmt-price fw-bold" data-value="<%= overdueAmount %>"><%= overdueAmount %></span>
+    <a href="/installments?status=Overdue" class="ms-3 btn btn-sm btn-outline-danger">View Overdue</a>
+  </div>
+</div>
+<% } %>
+
+<div class="row g-4">
+  <!-- Block Stats -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <i class="bi bi-grid-3x3-gap me-2"></i>Block Overview
+      </div>
+      <div class="card-body">
+        <% blockStats.forEach(b => { %>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <strong><%= b.name %></strong>
+              <span class="text-muted"><%= b.sold %>/<%= b.total %> sold</span>
+            </div>
+            <div class="progress">
+              <div class="progress-bar bg-danger" style="width: <%= (b.sold/b.total*100).toFixed(1) %>%"></div>
+              <div class="progress-bar bg-success" style="width: <%= (b.available/b.total*100).toFixed(1) %>%"></div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Sales -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <i class="bi bi-clock-history me-2"></i>Recent Sales
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr><th>Plot</th><th>Buyer</th><th>Amount</th><th>Date</th></tr>
+          </thead>
+          <tbody>
+            <% recentSales.forEach(s => { %>
+            <tr>
+              <td><a href="/plots/<%= s.plot_id %>"><%= s.plot_number %></a> (<%= s.size_marla %>M)</td>
+              <td><%= s.buyer_name %></td>
+              <td class="fmt-price" data-value="<%= s.total_price %>"><%= s.total_price %></td>
+              <td><%= s.sale_date %></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,106 @@
+<%- include('partials/header') %>
+
+<h4 class="mb-4"><i class="bi bi-bar-chart text-success me-2"></i>Reports & Analytics</h4>
+
+<div class="row g-4">
+  <!-- Monthly Collection -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <i class="bi bi-calendar3 me-2"></i>Monthly Collection (Last 12 Months)
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>Month</th><th>Amount Collected</th><th>Visual</th></tr>
+          </thead>
+          <tbody>
+            <% const maxCollection = Math.max(...monthlyCollection.map(m => m.total), 1); %>
+            <% monthlyCollection.forEach(m => { %>
+            <tr>
+              <td class="fw-bold"><%= m.month %></td>
+              <td class="fmt-price price-green" data-value="<%= m.total %>"><%= m.total %></td>
+              <td style="width: 40%;">
+                <div class="progress" style="height: 20px;">
+                  <div class="progress-bar bg-success" style="width: <%= (m.total / maxCollection * 100).toFixed(1) %>%"></div>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block Revenue -->
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <i class="bi bi-building me-2"></i>Revenue by Block
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>Block</th><th>Sales</th><th>Revenue</th><th>Visual</th></tr>
+          </thead>
+          <tbody>
+            <% const maxRevenue = Math.max(...blockRevenue.map(b => b.revenue), 1); %>
+            <% blockRevenue.forEach(b => { %>
+            <tr>
+              <td class="fw-bold"><%= b.name %></td>
+              <td><span class="badge bg-primary"><%= b.sales_count %></span></td>
+              <td class="fmt-price price" data-value="<%= b.revenue %>"><%= b.revenue %></td>
+              <td style="width: 30%;">
+                <div class="progress" style="height: 20px;">
+                  <div class="progress-bar bg-primary" style="width: <%= (b.revenue / maxRevenue * 100).toFixed(1) %>%"></div>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Buyers -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header bg-dark text-white">
+        <i class="bi bi-trophy me-2"></i>Top 10 Buyers by Investment
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr><th>#</th><th>Name</th><th>Phone</th><th>Plots Purchased</th><th>Total Investment</th></tr>
+          </thead>
+          <tbody>
+            <% topBuyers.forEach((b, idx) => { %>
+            <tr>
+              <td>
+                <% if (idx === 0) { %><i class="bi bi-trophy-fill text-warning"></i>
+                <% } else if (idx === 1) { %><i class="bi bi-trophy-fill text-secondary"></i>
+                <% } else if (idx === 2) { %><i class="bi bi-trophy-fill" style="color: #cd7f32;"></i>
+                <% } else { %><%= idx + 1 %><% } %>
+              </td>
+              <td class="fw-bold"><%= b.name %></td>
+              <td><%= b.phone %></td>
+              <td><span class="badge bg-primary"><%= b.purchases %></span></td>
+              <td class="fmt-price price fs-6" data-value="<%= b.total_value %>"><%= b.total_value %></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,334 @@
+<%- include('partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <div>
+    <h4 class="mb-0"><i class="bi bi-geo-alt-fill text-success me-2"></i>SA Gardens — Master Plan</h4>
+    <small class="text-muted">G.T Road, Kala Shah Kaku, Lahore | <a href="https://sagardens.net" target="_blank">sagardens.net</a></small>
+  </div>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <select id="fBlock" class="form-select form-select-sm" style="width:auto" onchange="doFilter()">
+      <option value="">All Blocks</option>
+      <% blocks.forEach(b => { %>
+      <option value="<%= b.id %>"><%= b.name %></option>
+      <% }) %>
+    </select>
+    <select id="fStatus" class="form-select form-select-sm" style="width:auto" onchange="doFilter()">
+      <option value="">All</option>
+      <option value="Available">Available</option>
+      <option value="Sold">Sold</option>
+    </select>
+    <input id="fSearch" type="text" class="form-control form-control-sm" style="width:140px" placeholder="Plot #..." oninput="doFilter()">
+    <div class="btn-group btn-group-sm">
+      <button class="btn btn-outline-dark" onclick="zoom(-1)"><i class="bi bi-dash-lg"></i></button>
+      <button class="btn btn-outline-dark" onclick="zoom(0)"><i class="bi bi-arrows-fullscreen"></i></button>
+      <button class="btn btn-outline-dark" onclick="zoom(1)"><i class="bi bi-plus-lg"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- Legend -->
+<div class="mp-legend">
+  <span class="ml-item"><span class="ml-dot" style="background:#4caf50"></span>Available (<%= summary.available %>)</span>
+  <span class="ml-item"><span class="ml-dot" style="background:#e53935"></span>Sold (<%= summary.sold %>)</span>
+  <span class="ml-item"><span class="ml-dot ml-pulse" style="background:#ff1744"></span>Overdue</span>
+  <span class="ml-item"><span class="ml-dot" style="background:#66bb6a;border-radius:50%"></span>Park / Green</span>
+  <span class="ml-item"><span class="ml-dot" style="background:#78909c"></span>Road</span>
+  <span class="ml-item ms-auto text-muted small"><i class="bi bi-hand-index me-1"></i>Click plot | Ctrl+Scroll zoom | Drag pan</span>
+</div>
+
+<!-- MAP VIEWPORT -->
+<div class="mp-viewport" id="vp">
+<div class="mp-canvas" id="cv">
+
+<!-- SVG Background Map -->
+<svg class="mp-svg" viewBox="0 0 1400 1600" xmlns="http://www.w3.org/2000/svg">
+  <!-- Land area fill -->
+  <rect x="0" y="0" width="1400" height="1600" rx="30" fill="#d5e8d0"/>
+
+  <!-- Boundary wall -->
+  <rect x="10" y="10" width="1380" height="1580" rx="25" fill="none" stroke="#2e7d32" stroke-width="6" stroke-dasharray="20,8"/>
+
+  <!-- GT ROAD at top -->
+  <rect x="0" y="0" width="1400" height="70" rx="30" fill="#455a64"/>
+  <rect x="0" y="0" width="1400" height="30" rx="30" fill="#37474f"/>
+  <line x1="50" y1="35" x2="1350" y2="35" stroke="#fdd835" stroke-width="3" stroke-dasharray="18,12"/>
+  <text x="700" y="22" text-anchor="middle" fill="#fdd835" font-size="13" font-weight="800" letter-spacing="6">G.T ROAD — KALA SHAH KAKU — LAHORE</text>
+  <text x="700" y="58" text-anchor="middle" fill="#fff" font-size="10" letter-spacing="3">◄ ISLAMABAD                                                              LAHORE ►</text>
+
+  <!-- MAIN GATE -->
+  <rect x="580" y="55" width="240" height="55" rx="8" fill="#1b5e20"/>
+  <rect x="590" y="60" width="220" height="45" rx="6" fill="none" stroke="#fdd835" stroke-width="2"/>
+  <text x="700" y="80" text-anchor="middle" fill="#fdd835" font-size="14" font-weight="800" letter-spacing="3">SA GARDENS</text>
+  <text x="700" y="96" text-anchor="middle" fill="#fff" font-size="9" letter-spacing="2">MAIN ENTRANCE</text>
+
+  <!-- MAIN BOULEVARD (curves slightly) -->
+  <path d="M700,110 C700,300 690,500 700,800 C710,1100 700,1300 700,1500" stroke="#546e7a" stroke-width="50" fill="none"/>
+  <path d="M700,110 C700,300 690,500 700,800 C710,1100 700,1300 700,1500" stroke="#fdd835" stroke-width="2" fill="none" stroke-dasharray="15,10"/>
+  <!-- Boulevard labels -->
+  <text x="700" y="200" text-anchor="middle" fill="#fdd835" font-size="9" font-weight="700" letter-spacing="4" transform="rotate(-90,700,200)">MAIN BOULEVARD</text>
+
+  <!-- CROSS ROADS (horizontal) -->
+  <rect x="60" y="340" width="1280" height="28" rx="3" fill="#78909c" opacity=".6"/>
+  <rect x="60" y="620" width="1280" height="28" rx="3" fill="#78909c" opacity=".6"/>
+  <rect x="60" y="920" width="1280" height="28" rx="3" fill="#78909c" opacity=".6"/>
+  <rect x="60" y="1200" width="1280" height="28" rx="3" fill="#78909c" opacity=".6"/>
+
+  <!-- ROUNDABOUTS -->
+  <circle cx="700" cy="354" r="25" fill="#78909c" stroke="#546e7a" stroke-width="3"/>
+  <circle cx="700" cy="354" r="12" fill="#66bb6a"/>
+  <circle cx="700" cy="634" r="25" fill="#78909c" stroke="#546e7a" stroke-width="3"/>
+  <circle cx="700" cy="634" r="12" fill="#66bb6a"/>
+  <circle cx="700" cy="934" r="25" fill="#78909c" stroke="#546e7a" stroke-width="3"/>
+  <circle cx="700" cy="934" r="12" fill="#66bb6a"/>
+  <circle cx="700" cy="1214" r="25" fill="#78909c" stroke="#546e7a" stroke-width="3"/>
+  <circle cx="700" cy="1214" r="12" fill="#66bb6a"/>
+
+  <!-- Side roads (vertical, left & right) -->
+  <rect x="350" y="120" width="22" height="1380" rx="3" fill="#90a4ae" opacity=".4"/>
+  <rect x="1028" y="120" width="22" height="1380" rx="3" fill="#90a4ae" opacity=".4"/>
+
+  <!-- GREEN BELTS along roads -->
+  <rect x="670" y="110" width="8" height="1400" rx="4" fill="#43a047" opacity=".5"/>
+  <rect x="722" y="110" width="8" height="1400" rx="4" fill="#43a047" opacity=".5"/>
+
+  <!-- CENTRAL PARK (organic shape) -->
+  <ellipse cx="700" cy="1080" rx="180" ry="50" fill="#388e3c" opacity=".3"/>
+  <ellipse cx="700" cy="1080" rx="150" ry="35" fill="#43a047" opacity=".4"/>
+  <text x="700" y="1078" text-anchor="middle" fill="#1b5e20" font-size="13" font-weight="700">🌳 CENTRAL PARK</text>
+  <text x="700" y="1095" text-anchor="middle" fill="#2e7d32" font-size="8">Jogging Track • Playground • Fountain</text>
+
+  <!-- MOSQUE -->
+  <rect x="740" y="750" width="90" height="55" rx="8" fill="#1565c0" opacity=".7"/>
+  <text x="785" y="775" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">🕌 MOSQUE</text>
+  <text x="785" y="790" text-anchor="middle" fill="#e3f2fd" font-size="7">Jamia Masjid</text>
+
+  <!-- SCHOOL -->
+  <rect x="570" y="750" width="90" height="55" rx="8" fill="#7b1fa2" opacity=".6"/>
+  <text x="615" y="775" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">🏫 SCHOOL</text>
+  <text x="615" y="790" text-anchor="middle" fill="#f3e5f5" font-size="7">SA Gardens School</text>
+
+  <!-- COMMERCIAL AREA -->
+  <rect x="540" y="1140" width="320" height="50" rx="10" fill="#e65100" opacity=".15"/>
+  <rect x="542" y="1142" width="316" height="46" rx="9" fill="none" stroke="#e65100" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="700" y="1165" text-anchor="middle" fill="#e65100" font-size="11" font-weight="700">🏪 COMMERCIAL MARKET</text>
+  <text x="700" y="1178" text-anchor="middle" fill="#bf360c" font-size="7">Shops • Restaurants • Offices</text>
+
+  <!-- RIDING CLUB -->
+  <ellipse cx="250" cy="1420" rx="100" ry="40" fill="#795548" opacity=".2"/>
+  <text x="250" y="1418" text-anchor="middle" fill="#4e342e" font-size="10" font-weight="700">🐎 Riding Club</text>
+  <text x="250" y="1432" text-anchor="middle" fill="#6d4c41" font-size="7">SAG Equestrian</text>
+
+  <!-- SPORTS COMPLEX -->
+  <rect x="1050" y="1380" width="140" height="60" rx="12" fill="#0097a7" opacity=".2"/>
+  <text x="1120" y="1410" text-anchor="middle" fill="#006064" font-size="10" font-weight="700">⚽ Sports Complex</text>
+  <text x="1120" y="1425" text-anchor="middle" fill="#00838f" font-size="7">Cricket • Football • Pool</text>
+
+  <!-- BACK GATE -->
+  <rect x="580" y="1510" width="240" height="40" rx="8" fill="#37474f"/>
+  <text x="700" y="1535" text-anchor="middle" fill="#b0bec5" font-size="10" font-weight="700" letter-spacing="3">BACK GATE</text>
+
+  <!-- BLOCK LABELS (placed in the block areas) -->
+  <!-- These are just bg shading for the block zones -->
+  <!-- Block A - top left -->
+  <rect x="65" y="130" width="280" height="195" rx="10" fill="#1565c0" opacity=".06" stroke="#1565c0" stroke-width="1" stroke-dasharray="4,3"/>
+  <!-- Block B - top right -->
+  <rect x="1055" y="130" width="280" height="195" rx="10" fill="#2e7d32" opacity=".06" stroke="#2e7d32" stroke-width="1" stroke-dasharray="4,3"/>
+  <!-- Block C - mid left -->
+  <rect x="65" y="385" width="280" height="220" rx="10" fill="#e65100" opacity=".06" stroke="#e65100" stroke-width="1" stroke-dasharray="4,3"/>
+  <!-- Block D - mid right -->
+  <rect x="1055" y="385" width="280" height="220" rx="10" fill="#6a1b9a" opacity=".06" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="4,3"/>
+  <!-- Block E - lower left -->
+  <rect x="65" y="660" width="280" height="245" rx="10" fill="#00838f" opacity=".06" stroke="#00838f" stroke-width="1" stroke-dasharray="4,3"/>
+
+  <!-- Decorative trees scattered -->
+  <g fill="#43a047" opacity=".25">
+    <circle cx="80" cy="1350" r="10"/><circle cx="110" cy="1380" r="8"/>
+    <circle cx="1300" cy="1350" r="10"/><circle cx="1330" cy="1370" r="8"/>
+    <circle cx="150" cy="1100" r="7"/><circle cx="1250" cy="1100" r="7"/>
+    <circle cx="100" cy="500" r="9"/><circle cx="1310" cy="500" r="9"/>
+    <circle cx="400" cy="1300" r="6"/><circle cx="1000" cy="1300" r="6"/>
+  </g>
+</svg>
+
+<!-- Block overlays with plots positioned on map -->
+<% 
+  const blockPositions = [
+    { left: 65, top: 130, width: 280 },   // Block A (index 0)
+    { left: 1055, top: 130, width: 280 },  // Block B
+    { left: 65, top: 385, width: 280 },    // Block C
+    { left: 1055, top: 385, width: 280 },  // Block D
+    { left: 65, top: 660, width: 280 },    // Block E
+  ];
+%>
+
+<% blocks.forEach((block, bi) => { 
+  const pos = blockPositions[bi] || blockPositions[0];
+  const colors = ['#1565c0','#2e7d32','#e65100','#6a1b9a','#00838f'];
+%>
+<div class="mp-block" style="left:<%= pos.left %>px;top:<%= pos.top %>px;width:<%= pos.width %>px;">
+  <div class="mp-block-hdr" style="background:<%= colors[bi] || '#333' %>">
+    <span><%= block.name %></span>
+    <small><%= block.plots.filter(p=>p.status==='Available').length %>/<%= block.plots.length %> avail</small>
+  </div>
+  <div class="mp-plots">
+    <% block.plots.forEach((p, pi) => { %>
+    <div class="mp-plot <%= p.status==='Sold'?'mpp-sold':'mpp-avail' %> <%= p.instData&&p.instData.overdue_count>0?'mpp-overdue':'' %>"
+         data-block="<%= block.id %>" data-status="<%= p.status %>" data-num="<%= p.plot_number %>"
+         data-plot='<%- JSON.stringify({id:p.id,number:p.plot_number,size:p.size_marla,type:p.type,price:p.price,status:p.status,block:p.block_name,buyer:p.buyer_name||null,buyerId:p.buyer_id||null,buyerPhone:p.buyer_phone||null,buyerCnic:p.buyer_cnic||null,salePrice:p.sale_price||null,downPayment:p.down_payment||null,installmentMonths:p.installment_months||null,saleDate:p.sale_date||null,totalPaid:p.instData?p.instData.total_paid+(p.down_payment||0):0,paidCount:p.instData?p.instData.paid_count:0,overdueCount:p.instData?p.instData.overdue_count:0,totalInstallments:p.instData?p.instData.total_installments:0}) %>'
+         onclick="selPlot(this)">
+      <b><%= p.plot_number.split('-')[1] %></b>
+      <small><%= p.size_marla %>M</small>
+    </div>
+    <% }) %>
+  </div>
+</div>
+<% }) %>
+
+</div><!-- mp-canvas -->
+</div><!-- mp-viewport -->
+
+<!-- Tooltip -->
+<div id="tip" class="mp-tip"></div>
+
+<!-- Detail Panel -->
+<div id="overlay" class="mp-overlay" onclick="closePanel()"></div>
+<div id="panel" class="mp-panel">
+  <div class="mp-panel-hdr">
+    <h5 id="pTitle">Plot Details</h5>
+    <button onclick="closePanel()"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="mp-panel-body" id="pBody"></div>
+</div>
+
+<style>
+.mp-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 14px;background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.07);font-size:.8rem;margin-bottom:12px}
+.ml-item{display:flex;align-items:center;gap:4px}
+.ml-dot{width:12px;height:12px;border-radius:2px;display:inline-block}
+.ml-pulse{animation:ml-p 1.5s infinite}
+@keyframes ml-p{50%{opacity:.3}}
+
+.mp-viewport{width:100%;height:calc(100vh - 230px);min-height:550px;overflow:auto;background:linear-gradient(135deg,#90a4ae 0%,#b0bec5 50%,#cfd8dc 100%);border-radius:12px;position:relative;cursor:grab;border:2px solid #78909c}
+.mp-viewport:active{cursor:grabbing}
+.mp-canvas{position:relative;width:1400px;height:1600px;transform-origin:0 0;transition:transform .12s ease}
+
+.mp-svg{position:absolute;top:0;left:0;width:100%;height:100%}
+
+/* Block containers on the map */
+.mp-block{position:absolute;background:rgba(255,255,255,.92);border-radius:8px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.1);backdrop-filter:blur(2px);border:1px solid rgba(0,0,0,.08)}
+.mp-block-hdr{color:#fff;padding:5px 10px;display:flex;justify-content:space-between;align-items:center;font-size:.78rem;font-weight:700}
+.mp-block-hdr small{opacity:.8;font-weight:400;font-size:.65rem}
+.mp-plots{display:flex;flex-wrap:wrap;padding:5px;gap:2px}
+
+.mp-plot{width:28px;height:26px;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .12s;user-select:none;line-height:1}
+.mp-plot b{font-size:.5rem;line-height:1}
+.mp-plot small{font-size:.38rem;opacity:.7;line-height:1}
+.mp-plot:hover{transform:scale(1.5);z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+.mp-plot.active{outline:2px solid #1565c0;outline-offset:1px;transform:scale(1.4);z-index:50;box-shadow:0 0 0 4px rgba(21,101,192,.25)}
+.mp-plot.dim{opacity:.1;pointer-events:none}
+
+.mpp-avail{background:linear-gradient(135deg,#81c784,#a5d6a7);color:#1b5e20;border:1px solid #66bb6a}
+.mpp-sold{background:linear-gradient(135deg,#e57373,#ef9a9a);color:#b71c1c;border:1px solid #ef5350}
+.mpp-overdue{background:linear-gradient(135deg,#ff1744,#ff5252)!important;color:#fff!important;border:1px solid #d50000!important;animation:od-p 1.6s infinite}
+@keyframes od-p{0%,100%{box-shadow:0 0 0 0 rgba(213,0,0,.4)}50%{box-shadow:0 0 0 4px rgba(213,0,0,0)}}
+
+.mp-tip{position:fixed;background:rgba(0,0,0,.9);color:#fff;padding:8px 12px;border-radius:8px;font-size:.75rem;pointer-events:none;z-index:9999;display:none;max-width:240px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+
+.mp-overlay{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:1040;display:none}
+.mp-overlay.show{display:block}
+.mp-panel{position:fixed;right:-430px;top:0;width:410px;height:100vh;background:#fff;z-index:1050;transition:right .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:-5px 0 25px rgba(0,0,0,.2)}
+.mp-panel.open{right:0}
+.mp-panel-hdr{background:linear-gradient(135deg,#1b5e20,#388e3c);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.mp-panel-hdr h5{margin:0;font-weight:700}
+.mp-panel-hdr button{background:none;border:none;color:rgba(255,255,255,.8);font-size:1.1rem;cursor:pointer}
+.mp-panel-hdr button:hover{color:#fff}
+.mp-panel-body{padding:20px;overflow-y:auto;flex:1}
+
+.d-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.d-lbl{color:#888;font-size:.82rem}
+.d-val{font-weight:600}
+.d-sec{margin-top:16px;margin-bottom:4px;font-weight:700;font-size:.83rem;color:#455a64}
+.d-buyer{background:#f8f9fa;border-radius:10px;padding:14px;margin-top:10px}
+.d-bar{height:10px;border-radius:5px;background:#e0e0e0;margin:8px 0;overflow:hidden}
+.d-bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#43a047,#66bb6a)}
+
+@media(max-width:768px){.mp-panel{width:100%}}
+</style>
+
+<script>
+var plots=document.querySelectorAll('.mp-plot'),vp=document.getElementById('vp'),cv=document.getElementById('cv'),tip=document.getElementById('tip'),sc=1,act=null;
+
+/* Zoom */
+function zoom(d){if(d===0)sc=1;else sc=Math.max(.3,Math.min(3,sc+d*.25));cv.style.transform='scale('+sc+')';}
+vp.addEventListener('wheel',function(e){if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?1:-1);}},{passive:false});
+
+/* Drag pan */
+var drag=false,sx,sy,sl,st;
+vp.addEventListener('mousedown',function(e){if(e.target.closest('.mp-plot'))return;drag=true;sx=e.pageX;sy=e.pageY;sl=vp.scrollLeft;st=vp.scrollTop;});
+document.addEventListener('mousemove',function(e){if(!drag)return;vp.scrollLeft=sl-(e.pageX-sx);vp.scrollTop=st-(e.pageY-sy);});
+document.addEventListener('mouseup',function(){drag=false;});
+
+/* Tooltip */
+plots.forEach(function(el){
+  el.addEventListener('mouseenter',function(){
+    var p=JSON.parse(el.dataset.plot);
+    var t='<b>'+p.number+'</b> — '+p.size+'M '+p.type+'<br>'+p.block+'<br>';
+    t+='<span style="color:'+(p.status==='Sold'?'#ef9a9a':'#a5d6a7')+'">'+p.status+'</span>';
+    t+=' | PKR '+Number(p.price).toLocaleString();
+    if(p.buyer)t+='<br>👤 '+p.buyer;
+    if(p.overdueCount>0)t+='<br><span style="color:#ff8a80">⚠ '+p.overdueCount+' overdue</span>';
+    tip.innerHTML=t;tip.style.display='block';
+  });
+  el.addEventListener('mousemove',function(e){tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-8)+'px';});
+  el.addEventListener('mouseleave',function(){tip.style.display='none';});
+});
+
+/* Filter */
+function doFilter(){
+  var b=document.getElementById('fBlock').value,s=document.getElementById('fStatus').value,q=document.getElementById('fSearch').value.toLowerCase();
+  plots.forEach(function(el){
+    var mb=!b||el.dataset.block===b,ms=!s||el.dataset.status===s,mq=!q||el.dataset.num.toLowerCase().indexOf(q)!==-1;
+    el.classList.toggle('dim',!(mb&&ms&&mq));
+  });
+}
+
+/* Detail panel */
+function fmt(v){return'PKR '+Number(v).toLocaleString('en-PK');}
+function rw(l,v,c){return'<div class="d-row"><span class="d-lbl">'+l+'</span><span class="d-val"'+(c?' style="color:'+c+'"':'')+'>'+(v||'\u2014')+'</span></div>';}
+
+function selPlot(el){
+  if(act)act.classList.remove('active');el.classList.add('active');act=el;tip.style.display='none';
+  var p=JSON.parse(el.dataset.plot);document.getElementById('pTitle').textContent='Plot '+p.number;
+  var h='',sc2=p.status==='Sold'?'danger':'success';
+  h+='<div class="text-center mb-3"><span class="badge bg-'+sc2+' fs-6 px-4 py-2">'+p.status+'</span></div>';
+  h+='<div class="d-sec"><i class="bi bi-info-circle me-1"></i>Plot Information</div>';
+  h+=rw('Plot #',p.number)+rw('Block',p.block)+rw('Size',p.size+' Marla')+rw('Type',p.type)+rw('Price',fmt(p.price),'#2e7d32');
+  if(p.status==='Sold'&&p.buyer){
+    h+='<div class="d-buyer"><div class="d-sec mt-0"><i class="bi bi-person-fill me-1 text-primary"></i>Buyer</div>';
+    h+=rw('Name',p.buyer)+rw('CNIC',p.buyerCnic)+rw('Phone',p.buyerPhone)+'</div>';
+    h+='<div class="d-sec"><i class="bi bi-cash-coin me-1"></i>Payment</div>';
+    h+=rw('Sale Date',p.saleDate)+rw('Sale Price',fmt(p.salePrice))+rw('Down Payment',fmt(p.downPayment),'#43a047')+rw('Plan',p.installmentMonths+' months');
+    var pct=p.salePrice>0?(p.totalPaid/p.salePrice*100).toFixed(1):0,rem=p.salePrice-p.totalPaid;
+    h+='<div class="mt-3"><div class="d-flex justify-content-between"><small class="text-muted">Progress</small><small class="fw-bold">'+pct+'%</small></div>';
+    h+='<div class="d-bar"><div class="d-bar-fill" style="width:'+pct+'%"></div></div>';
+    h+='<div class="d-flex justify-content-between"><small style="color:#43a047"><b>Paid:</b> '+fmt(p.totalPaid)+'</small><small style="color:#e53935"><b>Due:</b> '+fmt(rem)+'</small></div></div>';
+    h+=rw('Installments',p.paidCount+'/'+p.totalInstallments+' paid');
+    if(p.overdueCount>0)h+='<div class="alert alert-danger mt-3 py-2 px-3"><i class="bi bi-exclamation-triangle-fill me-1"></i><b>'+p.overdueCount+'</b> overdue</div>';
+    h+='<div class="mt-3 d-flex gap-2"><a href="/plots/'+p.id+'" class="btn btn-outline-primary btn-sm flex-fill"><i class="bi bi-eye me-1"></i>Details</a><a href="/buyers/'+p.buyerId+'" class="btn btn-outline-success btn-sm flex-fill"><i class="bi bi-person me-1"></i>Buyer</a></div>';
+  }else{
+    h+='<div class="text-center mt-4 p-4" style="background:#e8f5e9;border-radius:10px"><i class="bi bi-check-circle-fill text-success" style="font-size:2.5rem"></i><p class="mt-2 mb-1 fw-bold text-success">Available for Sale</p><small class="text-muted">Not allocated yet</small></div>';
+    h+='<a href="/plots/'+p.id+'" class="btn btn-success btn-sm w-100 mt-3"><i class="bi bi-eye me-1"></i>View Plot</a>';
+  }
+  document.getElementById('pBody').innerHTML=h;
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closePanel(){
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+  if(act){act.classList.remove('active');act=null;}
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closePanel();});
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,283 @@
+:root {
+  --green-dark: #1a5c2e;
+  --green-mid: #28a745;
+  --green-light: #d4edda;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f0f2f5;
+  min-height: 100vh;
+}
+
+.bg-dark-green {
+  background: linear-gradient(135deg, #1a5c2e, #2d8a4e) !important;
+}
+
+.sidebar {
+  width: 250px;
+  min-height: calc(100vh - 56px);
+  position: fixed;
+  top: 56px;
+  left: 0;
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.main-content {
+  margin-left: 250px;
+  min-height: calc(100vh - 56px);
+}
+
+.active-link {
+  background: rgba(40, 167, 69, 0.3) !important;
+  border-left: 3px solid var(--green-mid);
+  border-radius: 0 6px 6px 0;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+}
+
+/* Stat Cards */
+.stat-card {
+  border: none;
+  border-radius: 12px;
+  transition: transform 0.2s, box-shadow 0.2s;
+  overflow: hidden;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+.stat-card .card-body {
+  padding: 1.5rem;
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #2d3436;
+}
+
+.stat-label {
+  color: #636e72;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Cards */
+.card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+.card-header {
+  border-radius: 12px 12px 0 0 !important;
+}
+
+/* Tables */
+.table th {
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #636e72;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.table td {
+  vertical-align: middle;
+}
+
+/* Status Badges */
+.badge-available { background: #28a745; }
+.badge-sold { background: #dc3545; }
+.badge-reserved { background: #ffc107; color: #000; }
+.badge-paid { background: #28a745; }
+.badge-pending { background: #ffc107; color: #000; }
+.badge-overdue { background: #dc3545; }
+
+/* Plot Grid */
+.plot-box {
+  width: 50px;
+  height: 50px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.plot-box:hover {
+  transform: scale(1.15);
+}
+
+.plot-available { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.plot-sold { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+/* Progress bars */
+.progress {
+  height: 8px;
+  border-radius: 4px;
+}
+
+/* Search inputs */
+.search-box {
+  border-radius: 20px;
+  padding-left: 1rem;
+}
+
+/* Price formatting */
+.price {
+  font-weight: 600;
+  color: #2d3436;
+}
+
+.price-green { color: #28a745; }
+.price-red { color: #dc3545; }
+
+/* Block cards */
+.block-card {
+  border-left: 4px solid var(--green-mid);
+  transition: transform 0.2s;
+}
+
+.block-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (min-width: 992px) {
+  .sidebar {
+    display: block;
+  }
+  .main-content {
+    margin-left: 250px;
+  }
+  .site-footer {
+    margin-left: 250px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .sidebar {
+    display: none;
+  }
+  .main-content {
+    margin-left: 0;
+  }
+  .site-footer {
+    margin-left: 0;
+  }
+
+  /* Smaller stat values on mobile */
+  .stat-value {
+    font-size: 1.3rem;
+  }
+  .stat-icon {
+    width: 45px;
+    height: 45px;
+    font-size: 1.2rem;
+  }
+
+  /* Tighter card padding */
+  .stat-card .card-body {
+    padding: 1rem;
+  }
+
+  /* Smaller page headings */
+  h4 {
+    font-size: 1.2rem;
+  }
+
+  /* Plot grid boxes smaller on mobile */
+  .plot-box {
+    width: 40px;
+    height: 40px;
+    font-size: 0.55rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .stat-value {
+    font-size: 1.1rem;
+  }
+  .stat-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 1rem;
+  }
+  .stat-card .card-body {
+    padding: 0.75rem;
+  }
+
+  /* Make navbar brand smaller */
+  .navbar-brand img {
+    height: 30px !important;
+  }
+  .navbar-brand {
+    font-size: 1rem;
+  }
+
+  /* Full-width buttons in forms */
+  .btn-sm {
+    padding: 0.35rem 0.6rem;
+  }
+
+  /* Breadcrumb tighter */
+  .breadcrumb {
+    font-size: 0.85rem;
+  }
+}
+
+/* Offcanvas sidebar styling */
+.offcanvas.bg-dark {
+  max-width: 280px;
+}
+
+.offcanvas .nav-link {
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+}
+
+.offcanvas .active-link {
+  background: rgba(40, 167, 69, 0.3) !important;
+  border-left: 3px solid var(--green-mid);
+  border-radius: 0 6px 6px 0;
+}
+
+/* Mobile-friendly tables */
+.table-responsive {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Sidebar toggle button */
+.sidebar-toggle {
+  border-color: rgba(255,255,255,0.3);
+  padding: 0.25rem 0.5rem;
+}
+
+.sidebar-toggle:hover,
+.sidebar-toggle:focus {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.5);
+}
